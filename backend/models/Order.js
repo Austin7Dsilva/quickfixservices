@@ -12,7 +12,7 @@ const orderSchema = new mongoose.Schema(
             type: String,
             required: true,
             trim: true,
-            maxlength: 120,
+            maxlength: 1000,
         },
         customerName: {
             type: String,

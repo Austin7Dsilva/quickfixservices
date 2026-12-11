@@ -27,7 +27,7 @@ const createOrder = async (req, res) => {
     }
 
     if (
-        service.trim().length > 120 ||
+        service.trim().length > 1000 ||
         customerName.trim().length > 120 ||
         location.trim().length > 500
     ) {
