@@ -277,6 +277,12 @@ export default function Services({ authUser, onAuthClick }) {
         setCreatedOrderId("");
         setSelectedService(serviceTitle);
         setServiceDetails(isCustomService ? "" : serviceTitle);
+        if (authUser) {
+            setCustomerName(
+                [authUser.firstName, authUser.lastName].filter(Boolean).join(" "),
+            );
+            setCustomerMobile(authUser.phone || "");
+        }
         setIsModalOpen(true);
     };
 
