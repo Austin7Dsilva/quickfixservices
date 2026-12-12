@@ -43,10 +43,10 @@ export default function App() {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [view, setView] = useState(() => {
     if (window.location.pathname.replace(/\/+$/, '') === '/admin') return 'admin';
+    if (window.location.pathname.replace(/\/+$/, '') === '/orders') return 'orders';
     return window.location.hash === '#billing' ? 'billing' : 'landing';
   });
   const [isAuthOpen, setIsAuthOpen] = useState(false);
-  const [isOrdersOpen, setIsOrdersOpen] = useState(false);
   const [isPasswordChangeOpen, setIsPasswordChangeOpen] = useState(false);
   const [authUser, setAuthUser] = useState(() => {
     const savedUser = localStorage.getItem('quickfix_user');
@@ -68,6 +68,8 @@ export default function App() {
     const handleHashChange = () => {
       if (window.location.pathname.replace(/\/+$/, '') === '/admin') {
         setView('admin');
+      } else if (window.location.pathname.replace(/\/+$/, '') === '/orders') {
+        setView('orders');
       } else if (window.location.hash === '#billing') {
         setView('billing');
       } else {
@@ -118,7 +120,14 @@ export default function App() {
 
   const isBillingView = view === 'billing';
   const isAdminView = view === 'admin';
-  const isPortalView = isBillingView || isAdminView;
+  const isOrdersView = view === 'orders';
+  const isPortalView = isBillingView || isAdminView || isOrdersView;
+
+  const openOrdersPage = () => {
+    window.history.pushState({}, '', '/orders');
+    setView('orders');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handleAuthSuccess = (user, token) => {
     localStorage.setItem('quickfix_user', JSON.stringify(user));
@@ -160,9 +169,10 @@ export default function App() {
         <Navbar
           activeSection={activeSection}
           isBillingView={isBillingView}
+          isOrdersView={isOrdersView}
           authUser={authUser}
           onAuthClick={() => setIsAuthOpen(true)}
-          onOrdersClick={() => setIsOrdersOpen(true)}
+          onOrdersClick={openOrdersPage}
           onChangePassword={() => setIsPasswordChangeOpen(true)}
           onSignOut={handleSignOut}
         />
@@ -185,10 +195,6 @@ export default function App() {
         />
       )}
 
-      {!isPortalView && isOrdersOpen && (
-        <OrdersModal onClose={() => setIsOrdersOpen(false)} />
-      )}
-
       {/* Main Content Layout */}
       <main id="main-content" role="main">
         {isAdminView ? (
@@ -200,6 +206,8 @@ export default function App() {
           />
         ) : isBillingView ? (
           <Billing />
+        ) : isOrdersView ? (
+          <OrdersModal />
         ) : (
           <>
             <Hero />

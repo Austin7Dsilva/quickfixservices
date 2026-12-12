@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { FaTimes, FaClipboardList } from "react-icons/fa";
+import { FaClipboardList } from "react-icons/fa";
 
 const ordersApiUrl =
     window.location.hostname === "localhost" ||
@@ -7,7 +7,7 @@ const ordersApiUrl =
         ? "/api/orders"
         : "https://quickfixservices.onrender.com/api/orders";
 
-export default function OrdersModal({ onClose }) {
+export default function OrdersModal() {
     const [orders, setOrders] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
@@ -50,14 +50,6 @@ export default function OrdersModal({ onClose }) {
         return () => controller.abort();
     }, []);
 
-    useEffect(() => {
-        const handleKeyDown = (event) => {
-            if (event.key === "Escape") onClose();
-        };
-        window.addEventListener("keydown", handleKeyDown);
-        return () => window.removeEventListener("keydown", handleKeyDown);
-    }, [onClose]);
-
     const formatDate = (date) =>
         new Date(date).toLocaleDateString(undefined, {
             year: "numeric",
@@ -65,37 +57,59 @@ export default function OrdersModal({ onClose }) {
             day: "numeric",
         });
 
+    const parseOrderService = (service) => {
+        const parts = String(service || "")
+            .split("|")
+            .map((part) => part.trim())
+            .filter(Boolean);
+
+        const parentCategory = parts.shift() || "Service";
+        const subcategories = [];
+        let details = "";
+        let total = "";
+
+        parts.forEach((part) => {
+            if (part.startsWith("Details:")) {
+                details = part.replace("Details:", "").trim();
+            } else if (part.startsWith("Total:")) {
+                total = part.replace("Total:", "").trim();
+            } else {
+                const match = part.match(/^(.+?)\s+x(\d+)\s+\(₹([\d,]+)\)$/);
+                if (match) {
+                    subcategories.push({
+                        name: match[1].trim(),
+                        quantity: Number(match[2]),
+                        subtotal: match[3],
+                        unitPrice: Math.round(
+                            Number(match[3].replace(/,/g, "")) /
+                                Number(match[2]),
+                        ),
+                    });
+                } else {
+                    subcategories.push({ name: part, quantity: 1 });
+                }
+            }
+        });
+
+        return { parentCategory, subcategories, details, total };
+    };
+
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, []);
+
     return (
-        <div
-            className="orders-modal-backdrop"
-            onMouseDown={(event) => {
-                if (event.target === event.currentTarget) onClose();
-            }}
-        >
-            <section
-                className="orders-modal"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="orders-modal-title"
-            >
-                <header className="orders-modal-header">
-                    <div>
-                        <span className="orders-modal-eyebrow">
-                            QUICK FIX SERVICES
-                        </span>
-                        <h2 id="orders-modal-title">Your orders</h2>
-                    </div>
-                    <button
-                        type="button"
-                        className="orders-modal-close"
-                        onClick={onClose}
-                        aria-label="Close orders"
-                    >
-                        <FaTimes />
-                    </button>
+        <section className="orders-page" aria-labelledby="orders-page-title">
+            <div className="orders-page-container">
+                <header className="orders-page-header">
+                    <span className="orders-modal-eyebrow">
+                        QUICK FIX SERVICES
+                    </span>
+                    <h1 id="orders-page-title">Your orders</h1>
+                    <p>View and track all your service bookings.</p>
                 </header>
 
-                <div className="orders-modal-content" aria-live="polite">
+                <div className="orders-page-content" aria-live="polite">
                     {isLoading ? (
                         <p className="orders-message">Loading your orders...</p>
                     ) : error ? (
@@ -110,41 +124,108 @@ export default function OrdersModal({ onClose }) {
                         </div>
                     ) : (
                         <ul className="orders-list">
-                            {orders.map((order) => (
-                                <li className="orders-card" key={order.id}>
-                                    <div className="orders-card-heading">
-                                        <h3>{order.service}</h3>
-                                        <span
-                                            className={`order-status order-status-${order.status}`}
-                                        >
-                                            {order.status}
-                                        </span>
-                                    </div>
-                                    <p className="orders-card-date">
-                                        Booked {formatDate(order.createdAt)}
-                                    </p>
-                                    <dl className="orders-card-details">
-                                        <div>
-                                            <dt>Location</dt>
-                                            <dd>{order.location}</dd>
+                            {orders.map((order) => {
+                                const orderDetails = parseOrderService(order.service);
+
+                                return (
+                                    <li className="orders-card" key={order.id}>
+                                        <div className="orders-card-heading">
+                                            <div>
+                                                <h3>
+                                                    {orderDetails.parentCategory}
+                                                </h3>
+                                                {orderDetails.subcategories.length > 0 && (
+                                                    <p className="orders-card-subcategory-title">
+                                                        {orderDetails.subcategories[0]?.name ||
+                                                            "Service booking"}
+                                                    </p>
+                                                )}
+                                            </div>
+                                            <span
+                                                className={`order-status order-status-${order.status}`}
+                                            >
+                                                {order.status}
+                                            </span>
                                         </div>
-                                        <div>
-                                            <dt>Contact</dt>
-                                            <dd>
-                                                {order.customerName} ·{" "}
-                                                {order.customerPhone}
-                                            </dd>
+
+                                        {orderDetails.subcategories.length > 1 && (
+                                            <div className="orders-card-subcategories">
+                                                {orderDetails.subcategories.map(
+                                                    (subcategory, index) => (
+                                                        index === 0 ? null :
+                                                        <span
+                                                            key={`${subcategory.name}-${index}`}
+                                                        >
+                                                            {subcategory.name}
+                                                        </span>
+                                                    ),
+                                                )}
+                                            </div>
+                                        )}
+
+                                        <div className="orders-card-pricing">
+                                            {orderDetails.subcategories.map(
+                                                (subcategory, index) => (
+                                                    <div
+                                                        className="orders-card-price-row"
+                                                        key={`${subcategory.name}-${index}`}
+                                                    >
+                                                        <div>
+                                                            <strong>
+                                                                {subcategory.name}
+                                                            </strong>
+                                                            <span>
+                                                                Qty {subcategory.quantity}
+                                                            </span>
+                                                        </div>
+                                                        <div className="orders-card-price">
+                                                            {subcategory.unitPrice && (
+                                                                <span>
+                                                                    ₹
+                                                                    {subcategory.unitPrice}{" "}
+                                                                    each
+                                                                </span>
+                                                            )}
+                                                            {subcategory.subtotal && (
+                                                                <strong>
+                                                                    ₹
+                                                                    {subcategory.subtotal}
+                                                                </strong>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                ),
+                                            )}
+                                            {orderDetails.total && (
+                                                <div className="orders-card-total">
+                                                    <span>Total</span>
+                                                    <strong>
+                                                        {orderDetails.total}
+                                                    </strong>
+                                                </div>
+                                            )}
                                         </div>
-                                    </dl>
-                                    <p className="orders-card-reference">
-                                        Order #{order.id}
-                                    </p>
-                                </li>
-                            ))}
+
+                                        {orderDetails.details && (
+                                            <p className="orders-card-extra">
+                                                <strong>Additional details:</strong>{" "}
+                                                {orderDetails.details}
+                                            </p>
+                                        )}
+
+                                        <p className="orders-card-date">
+                                            Booked {formatDate(order.createdAt)}
+                                        </p>
+                                        <p className="orders-card-reference">
+                                            Order #{order.id}
+                                        </p>
+                                    </li>
+                                );
+                            })}
                         </ul>
                     )}
                 </div>
-            </section>
-        </div>
+            </div>
+        </section>
     );
 }

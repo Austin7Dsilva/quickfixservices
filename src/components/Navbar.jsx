@@ -106,6 +106,7 @@ function AccountMenu({
 export default function Navbar({
     activeSection,
     isBillingView,
+    isOrdersView,
     authUser,
     onAuthClick,
     onOrdersClick,
@@ -147,9 +148,14 @@ export default function Navbar({
     };
 
     const handleLogoClick = (e) => {
-        if (isBillingView) {
+        if (isBillingView || isOrdersView) {
             e.preventDefault();
-            window.location.hash = "";
+            if (isOrdersView) {
+                window.history.pushState({}, "", "/");
+                window.dispatchEvent(new PopStateEvent("popstate"));
+            } else {
+                window.location.hash = "";
+            }
         } else {
             handleNavClick(e, "home");
         }
@@ -182,7 +188,7 @@ export default function Navbar({
                 </a>
 
                 {/* Desktop Navigation */}
-                {!isBillingView ? (
+                {!isBillingView && !isOrdersView ? (
                     <nav
                         className="navbar-desktop-nav"
                         role="navigation"
@@ -229,7 +235,7 @@ export default function Navbar({
                 )}
 
                 {/* Desktop Right Side CTAs */}
-                {!isBillingView ? (
+                {!isBillingView && !isOrdersView ? (
                     <div className="navbar-ctas-desktop">
                         <a 
                             href="tel:+918095867649" 
@@ -260,7 +266,7 @@ export default function Navbar({
                 ) : null}
 
                 {/* Mobile Menu Button / Exit Portal Button */}
-                {isBillingView ? (
+                {isBillingView || isOrdersView ? (
                     <a
                         href="/#"
                         className="navbar-mobile-toggle"
@@ -275,7 +281,7 @@ export default function Navbar({
                         aria-label="Back to Website"
                     >
                         <FaArrowLeft size={14} />
-                        <span>Exit Portal</span>
+                        <span>Back to Website</span>
                     </a>
                 ) : (
                     <button
@@ -295,7 +301,7 @@ export default function Navbar({
             </div>
 
             {/* Mobile Drawer Menu */}
-            {!isBillingView && (
+            {!isBillingView && !isOrdersView && (
                 <div
                     id="mobile-nav"
                     className={`navbar-mobile-drawer ${isMobileMenuOpen ? "open" : ""}`}
@@ -382,7 +388,7 @@ export default function Navbar({
             )}
 
             {/* Mobile Drawer Overlay */}
-            {!isBillingView && isMobileMenuOpen && (
+            {!isBillingView && !isOrdersView && isMobileMenuOpen && (
                 <div
                     className="navbar-mobile-overlay"
                     onClick={() => setIsMobileMenuOpen(false)}
