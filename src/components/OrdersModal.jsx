@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { FaClipboardList } from "react-icons/fa";
+import { FaCheckCircle, FaClipboardList, FaTimesCircle } from "react-icons/fa";
 
 const ordersApiUrl =
     window.location.hostname === "localhost" ||
@@ -94,6 +94,45 @@ export default function OrdersModal() {
         return { parentCategory, subcategories, details, total };
     };
 
+    const getStatusStep = (status) => {
+        if (status === "confirmed") return 1;
+        if (status === "completed") return 2;
+        return 0;
+    };
+
+    const getStatusDate = (order, status) => {
+        const historyEntry = order.statusHistory?.find(
+            (entry) => entry.status === status,
+        );
+        const statusRank = {
+            pending: 0,
+            confirmed: 1,
+            completed: 2,
+            cancelled: 3,
+        };
+        const currentRank = statusRank[order.status] ?? 0;
+        const reachedStatus =
+            status === "cancelled"
+                ? order.status === "cancelled"
+                : statusRank[status] <= currentRank &&
+                  order.status !== "cancelled";
+        const date =
+            historyEntry?.updatedAt ||
+            (status === "pending"
+                ? order.createdAt
+                : reachedStatus
+                  ? order.updatedAt || order.createdAt
+                  : null);
+
+        return date
+            ? new Date(date).toLocaleDateString(undefined, {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+              })
+            : "";
+    };
+
     useEffect(() => {
         window.scrollTo(0, 0);
     }, []);
@@ -126,6 +165,13 @@ export default function OrdersModal() {
                         <ul className="orders-list">
                             {orders.map((order) => {
                                 const orderDetails = parseOrderService(order.service);
+                                const statusStep = getStatusStep(order.status);
+                                const isCancelled = order.status === "cancelled";
+                                const statusSteps = [
+                                    "Pending",
+                                    "Confirmed",
+                                    "Completed",
+                                ];
 
                                 return (
                                     <li className="orders-card" key={order.id}>
@@ -141,12 +187,85 @@ export default function OrdersModal() {
                                                     </p>
                                                 )}
                                             </div>
-                                            <span
-                                                className={`order-status order-status-${order.status}`}
-                                            >
-                                                {order.status}
-                                            </span>
                                         </div>
+
+                                        {isCancelled ? (
+                                            <div
+                                                className="orders-timeline orders-timeline-cancelled"
+                                                role="status"
+                                                aria-label="Order cancelled"
+                                            >
+                                                <div className="orders-timeline-step is-complete">
+                                                    <span className="orders-timeline-icon">
+                                                        <FaCheckCircle />
+                                                    </span>
+                                                    <span>Pending</span>
+                                                    <small>
+                                                        {getStatusDate(order, "pending")}
+                                                    </small>
+                                                </div>
+                                                <div className="orders-timeline-line is-complete" />
+                                                <div className="orders-timeline-step is-cancelled">
+                                                    <span className="orders-timeline-icon">
+                                                        <FaTimesCircle />
+                                                    </span>
+                                                    <span>Cancelled</span>
+                                                    <small>
+                                                        {getStatusDate(order, "cancelled")}
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <div
+                                                className="orders-timeline"
+                                                role="status"
+                                                aria-label={`Order status: ${statusSteps[statusStep]}`}
+                                            >
+                                                {statusSteps.map((step, index) => (
+                                                    <React.Fragment
+                                                        key={step}
+                                                    >
+                                                        {index > 0 && (
+                                                            <div
+                                                                className={`orders-timeline-line ${
+                                                                    index <= statusStep
+                                                                        ? "is-complete"
+                                                                        : ""
+                                                                }`}
+                                                            />
+                                                        )}
+                                                        <div
+                                                            className={`orders-timeline-step ${
+                                                                index <= statusStep
+                                                                    ? "is-complete"
+                                                                    : ""
+                                                            } ${
+                                                                index === statusStep
+                                                                    ? "is-current"
+                                                                    : ""
+                                                            }`}
+                                                        >
+                                                            <span className="orders-timeline-icon">
+                                                                {index <= statusStep ? (
+                                                                    <FaCheckCircle />
+                                                                ) : (
+                                                                    <span />
+                                                                )}
+                                                            </span>
+                                                            <span>{step}</span>
+                                                            {index <= statusStep && (
+                                                                <small>
+                                                                    {getStatusDate(
+                                                                        order,
+                                                                        step.toLowerCase(),
+                                                                    )}
+                                                                </small>
+                                                            )}
+                                                        </div>
+                                                    </React.Fragment>
+                                                ))}
+                                            </div>
+                                        )}
 
                                         {orderDetails.subcategories.length > 1 && (
                                             <div className="orders-card-subcategories">

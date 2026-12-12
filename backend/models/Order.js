@@ -36,6 +36,20 @@ const orderSchema = new mongoose.Schema(
             enum: ["pending", "confirmed", "completed", "cancelled"],
             default: "pending",
         },
+        statusHistory: [
+            {
+                status: {
+                    type: String,
+                    enum: ["pending", "confirmed", "completed", "cancelled"],
+                    required: true,
+                },
+                updatedAt: {
+                    type: Date,
+                    required: true,
+                    default: Date.now,
+                },
+            },
+        ],
     },
     { timestamps: true },
 );

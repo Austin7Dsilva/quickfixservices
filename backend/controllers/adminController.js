@@ -99,7 +99,15 @@ const updateOrderStatus = async (req, res) => {
     try {
         const order = await Order.findByIdAndUpdate(
             req.params.orderId,
-            { status },
+            {
+                status,
+                $push: {
+                    statusHistory: {
+                        status,
+                        updatedAt: new Date(),
+                    },
+                },
+            },
             { new: true, runValidators: true },
         ).select("_id status");
 

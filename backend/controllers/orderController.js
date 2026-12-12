@@ -52,6 +52,7 @@ const createOrder = async (req, res) => {
             customerName: customerName.trim(),
             customerPhone: customerPhone.trim(),
             location: location.trim(),
+            statusHistory: [{ status: "pending", updatedAt: new Date() }],
         });
 
         return res.status(201).json({
@@ -62,6 +63,8 @@ const createOrder = async (req, res) => {
                 service: order.service,
                 status: order.status,
                 createdAt: order.createdAt,
+                updatedAt: order.updatedAt,
+                statusHistory: order.statusHistory || [],
             },
         });
     } catch (error) {
@@ -77,7 +80,7 @@ const getMyOrders = async (req, res) => {
     try {
         const orders = await Order.find({ user: req.user.id })
             .sort({ createdAt: -1 })
-            .select("service customerName customerPhone location status createdAt")
+            .select("service customerName customerPhone location status statusHistory createdAt updatedAt")
             .lean();
 
         return res.status(200).json({
@@ -90,6 +93,8 @@ const getMyOrders = async (req, res) => {
                 location: order.location,
                 status: order.status,
                 createdAt: order.createdAt,
+                updatedAt: order.updatedAt,
+                statusHistory: order.statusHistory || [],
             })),
         });
     } catch (error) {
