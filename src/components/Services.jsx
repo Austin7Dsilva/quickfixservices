@@ -915,6 +915,10 @@ export default function Services({ authUser, onAuthClick }) {
                                                                     >
                                                                         {
                                                                             subcategory.name
+                                                                        }{" "}
+                                                                        - ₹
+                                                                        {
+                                                                            subcategory.price
                                                                         }
                                                                     </option>
                                                                 ),
@@ -1048,7 +1052,8 @@ export default function Services({ authUser, onAuthClick }) {
                                                             >
                                                                 {
                                                                     subcategory.name
-                                                                }
+                                                                }{" "}
+                                                                - ₹{subcategory.price}
                                                             </option>
                                                         ))}
                                                     </select>
