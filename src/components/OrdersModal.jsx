@@ -1,5 +1,16 @@
 import React, { useEffect, useState } from "react";
-import { FaCheckCircle, FaClipboardList, FaTimesCircle } from "react-icons/fa";
+import {
+    FaCalendarAlt,
+    FaCheckCircle,
+    FaClipboardList,
+    FaFileDownload,
+    FaPhoneAlt,
+    FaShieldAlt,
+    FaTimesCircle,
+} from "react-icons/fa";
+import html2canvas from "html2canvas";
+import { jsPDF } from "jspdf";
+import logo from "../assets/logo.png";
 
 const ordersApiUrl =
     window.location.hostname === "localhost" ||
@@ -11,6 +22,8 @@ export default function OrdersModal() {
     const [orders, setOrders] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
+    const [downloadOrderId, setDownloadOrderId] = useState("");
+    const [isGenerating, setIsGenerating] = useState(false);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -137,6 +150,78 @@ export default function OrdersModal() {
         window.scrollTo(0, 0);
     }, []);
 
+    useEffect(() => {
+        if (!downloadOrderId) return;
+
+        const generateInvoice = async () => {
+            setIsGenerating(true);
+            await new Promise((resolve) => setTimeout(resolve, 300));
+
+            const originalElement = document.getElementById(
+                `order-invoice-${downloadOrderId}`,
+            );
+            if (!originalElement) {
+                setDownloadOrderId("");
+                setIsGenerating(false);
+                return;
+            }
+
+            const tempContainer = document.createElement("div");
+            tempContainer.style.position = "absolute";
+            tempContainer.style.left = "-9999px";
+            tempContainer.style.top = "0";
+            tempContainer.style.width = "794px";
+            tempContainer.style.backgroundColor = "#ffffff";
+
+            const clonedElement = originalElement.cloneNode(true);
+            clonedElement.style.position = "relative";
+            clonedElement.style.left = "0";
+            clonedElement.style.top = "0";
+            clonedElement.style.transform = "none";
+            clonedElement.style.width = "794px";
+            clonedElement.style.minHeight = "1123px";
+            clonedElement.style.margin = "0";
+            clonedElement.style.boxShadow = "none";
+            clonedElement.style.borderRadius = "0";
+            tempContainer.appendChild(clonedElement);
+            document.body.appendChild(tempContainer);
+
+            try {
+                const canvas = await html2canvas(clonedElement, {
+                    scale: 2,
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: "#ffffff",
+                    logging: false,
+                });
+                const pdfWidth = 210;
+                const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                const pdf =
+                    pdfHeight > 297
+                        ? new jsPDF("p", "mm", [pdfWidth, pdfHeight + 12])
+                        : new jsPDF("p", "mm", "a4");
+                pdf.addImage(
+                    canvas.toDataURL("image/png"),
+                    "PNG",
+                    0,
+                    0,
+                    pdfWidth,
+                    pdfHeight,
+                );
+                pdf.save(`invoice_order_${downloadOrderId}.pdf`);
+            } catch (downloadError) {
+                console.error("Error generating order invoice:", downloadError);
+                alert("An error occurred while generating the invoice. Please try again.");
+            } finally {
+                document.body.removeChild(tempContainer);
+                setDownloadOrderId("");
+                setIsGenerating(false);
+            }
+        };
+
+        generateInvoice();
+    }, [downloadOrderId]);
+
     return (
         <section className="orders-page" aria-labelledby="orders-page-title">
             <div className="orders-page-container">
@@ -187,7 +272,131 @@ export default function OrdersModal() {
                                                     </p>
                                                 )}
                                             </div>
+                                            <button
+                                                type="button"
+                                                className="orders-download-invoice"
+                                                onClick={() => setDownloadOrderId(order.id)}
+                                                disabled={isGenerating}
+                                            >
+                                                <FaFileDownload />
+                                                {isGenerating && downloadOrderId === order.id
+                                                    ? "Generating..."
+                                                    : "Download Invoice"}
+                                            </button>
                                         </div>
+
+                                        {downloadOrderId === order.id && (
+                                            <div
+                                                className="invoice-paper"
+                                                id={`order-invoice-${order.id}`}
+                                                style={{ position: "absolute", left: "-9999px", top: 0 }}
+                                            >
+                                                <div className="invoice-header-row">
+                                                    <div className="invoice-header-left">
+                                                        <img src={logo} alt="Quick Fix Services Logo" className="invoice-logo-img" />
+                                                        <div className="invoice-header-divider" />
+                                                        <div className="invoice-company-details">
+                                                            <div className="invoice-company-title">QUICK FIX</div>
+                                                            <div className="invoice-company-subtitle">SERVICES</div>
+                                                            <div className="invoice-phone-row">
+                                                                <FaPhoneAlt className="invoice-phone-icon" />
+                                                                <span>8095867649</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div className="invoice-header-right">
+                                                        <div className="invoice-title-text">INVOICE</div>
+                                                        <div className="invoice-date-container">
+                                                            <FaCalendarAlt className="invoice-date-icon" />
+                                                            <span>Date: {formatDate(order.createdAt)}</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div className="invoice-billed-card">
+                                                    <div className="invoice-billed-label">Billed To</div>
+                                                    <div className="invoice-billed-name">
+                                                        {order.customerName || "—"}
+                                                    </div>
+                                                </div>
+
+                                                <div className="invoice-table-wrapper">
+                                                    <table className="invoice-table">
+                                                        <thead>
+                                                            <tr>
+                                                                <th className="invoice-th-desc">Description</th>
+                                                                <th className="invoice-th-qty" style={{ width: "60px", textAlign: "center" }}>Qty</th>
+                                                                <th className="invoice-th-rate" style={{ width: "120px", textAlign: "right" }}>Rate (₹)</th>
+                                                                <th className="invoice-th-amount" style={{ width: "140px", textAlign: "right" }}>Amount (₹)</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {orderDetails.subcategories.map((subcategory, index) => {
+                                                                const amount = subcategory.subtotal
+                                                                    ? subcategory.subtotal
+                                                                    : subcategory.unitPrice
+                                                                      ? subcategory.unitPrice * subcategory.quantity
+                                                                      : "";
+                                                                return (
+                                                                    <tr key={`${subcategory.name}-${index}`}>
+                                                                        <td className="invoice-cell-desc">
+                                                                            <div className="invoice-cell-desc-container">
+                                                                                <div className="invoice-cell-desc-title">{subcategory.name}</div>
+                                                                            </div>
+                                                                        </td>
+                                                                        <td className="invoice-cell-qty" style={{ textAlign: "center" }}>{subcategory.quantity}</td>
+                                                                        <td className="invoice-cell-rate" style={{ textAlign: "right" }}>{subcategory.unitPrice ? subcategory.unitPrice : "—"}</td>
+                                                                        <td className="invoice-cell-amount" style={{ textAlign: "right" }}>{amount}</td>
+                                                                    </tr>
+                                                                );
+                                                            })}
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+
+                                                <div className="invoice-total-container">
+                                                    <div className="invoice-total-box">
+                                                        <div className="invoice-total-label">Total</div>
+                                                        <div className="invoice-total-value">
+                                                            {orderDetails.total || "—"}
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div className="invoice-guarantee-box">
+                                                    <div className="invoice-guarantee-badge">
+                                                        <FaShieldAlt className="invoice-guarantee-badge-icon" />
+                                                    </div>
+                                                    <div className="invoice-guarantee-content">
+                                                        <div className="invoice-guarantee-title">3-Month Workmanship Guarantee</div>
+                                                        <div className="invoice-guarantee-text">
+                                                            We provide a 3-Month Workmanship Guarantee on the services performed.
+                                                            If any issue arises due to our workmanship within <strong>3 months</strong> from the invoice date,
+                                                            Quick Fix Services will rectify the workmanship <strong>free of charge</strong>.
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div className="invoice-thanks-block">
+                                                    <div className="invoice-thanks-title-row">
+                                                        <div className="invoice-thanks-line" />
+                                                        <span className="invoice-thanks-title">Thank You!</span>
+                                                        <div className="invoice-thanks-line" />
+                                                    </div>
+                                                    <div className="invoice-thanks-subtitle">
+                                                        Thank you for choosing <strong>Quick Fix Services</strong>.
+                                                    </div>
+                                                </div>
+
+                                                <div className="invoice-footer-bar">
+                                                    <div className="invoice-footer-title">Quick Fix Services</div>
+                                                    <div className="invoice-footer-phone-row">
+                                                        <FaPhoneAlt className="invoice-footer-phone-icon" />
+                                                        <span>8095867649</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        )}
 
                                         {isCancelled ? (
                                             <div

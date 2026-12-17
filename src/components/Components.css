@@ -3784,6 +3784,34 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
+    gap: 16px;
+}
+
+.orders-download-invoice {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 8px 12px;
+    border: 1px solid #f59e0b;
+    border-radius: 8px;
+    background: #fff;
+    color: #b45309;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.orders-download-invoice:hover {
+    background: #fffbeb;
+}
+
+.orders-download-invoice:disabled {
+    cursor: wait;
+    opacity: 0.65;
+    align-items: flex-start;
+    justify-content: space-between;
     gap: 12px;
 }
 
