@@ -348,7 +348,7 @@ const serviceSubcategories = {
     ],
 };
 
-export default function Services({ authUser, onAuthClick }) {
+export default function Services({ authUser, onAuthClick, onWhatsAppEnquiry }) {
     const [activeCategory, setActiveCategory] = useState("all");
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isBooking, setIsBooking] = useState(false);
@@ -432,6 +432,10 @@ export default function Services({ authUser, onAuthClick }) {
 
     const handleEnquiryClick = (e, serviceTitle, isCustomService = false) => {
         e.preventDefault();
+        if (onWhatsAppEnquiry) {
+            onWhatsAppEnquiry(serviceTitle);
+            return;
+        }
         setIsBooking(false);
         setBookingError("");
         setCreatedOrderId("");

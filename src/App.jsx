@@ -25,6 +25,7 @@ import AuthModal from './components/AuthModal';
 import ChangePasswordModal from './components/ChangePasswordModal';
 import OrdersModal from './components/OrdersModal';
 import Admin from './components/Admin';
+import WhatsAppNoticeModal from './components/WhatsAppNoticeModal';
 
 const sectionIds = [
   'home',
@@ -48,6 +49,8 @@ export default function App() {
   });
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isPasswordChangeOpen, setIsPasswordChangeOpen] = useState(false);
+  const [whatsappNoticeUrl, setWhatsappNoticeUrl] = useState(null);
+  const [pendingWhatsappUrl, setPendingWhatsappUrl] = useState(null);
   const [authUser, setAuthUser] = useState(() => {
     const savedUser = localStorage.getItem('quickfix_user');
     if (!savedUser) return null;
@@ -63,6 +66,19 @@ export default function App() {
 
   // Trigger scroll-reveal animations
   useScrollReveal();
+
+  useEffect(() => {
+    const handleWhatsAppLink = (event) => {
+      const link = event.target.closest?.('a[href*="wa.me"], a[href*="whatsapp.com"]');
+      if (!link) return;
+
+      event.preventDefault();
+      setWhatsappNoticeUrl(link.href);
+    };
+
+    document.addEventListener('click', handleWhatsAppLink, true);
+    return () => document.removeEventListener('click', handleWhatsAppLink, true);
+  }, []);
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -133,12 +149,40 @@ export default function App() {
     localStorage.setItem('quickfix_user', JSON.stringify(user));
     localStorage.setItem('quickfix_token', token);
     setAuthUser(user);
+    if (pendingWhatsappUrl) {
+      setWhatsappNoticeUrl(pendingWhatsappUrl);
+      setPendingWhatsappUrl(null);
+    }
   };
 
   const handleSignOut = () => {
     localStorage.removeItem('quickfix_user');
     localStorage.removeItem('quickfix_token');
     setAuthUser(null);
+  };
+
+  const goToWebsiteServices = () => {
+    setWhatsappNoticeUrl(null);
+    if (view !== 'landing') {
+      window.history.pushState({}, '', '/');
+      setView('landing');
+    }
+    window.setTimeout(() => {
+      document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' });
+    }, view === 'landing' ? 0 : 100);
+  };
+
+  const continueOnWhatsApp = () => {
+    if (whatsappNoticeUrl) {
+      window.open(whatsappNoticeUrl, '_blank', 'noopener,noreferrer');
+    }
+    setWhatsappNoticeUrl(null);
+  };
+
+  const openSignInFromWhatsApp = () => {
+    setPendingWhatsappUrl(whatsappNoticeUrl);
+    setWhatsappNoticeUrl(null);
+    setIsAuthOpen(true);
   };
 
   return (
@@ -195,6 +239,15 @@ export default function App() {
         />
       )}
 
+      <WhatsAppNoticeModal
+        isOpen={Boolean(whatsappNoticeUrl)}
+        isSignedIn={Boolean(authUser)}
+        onClose={() => setWhatsappNoticeUrl(null)}
+        onSignIn={openSignInFromWhatsApp}
+        onGoToWebsite={goToWebsiteServices}
+        onContinue={continueOnWhatsApp}
+      />
+
       {/* Main Content Layout */}
       <main id="main-content" role="main">
         {isAdminView ? (
@@ -214,6 +267,9 @@ export default function App() {
             <Services
               authUser={authUser}
               onAuthClick={() => setIsAuthOpen(true)}
+              onWhatsAppEnquiry={(serviceTitle) => setWhatsappNoticeUrl(
+                `https://wa.me/918095867649?text=${encodeURIComponent(`Hi Quick Fix Services, I would like to enquire about ${serviceTitle}.`)}`
+              )}
             />
             <WhyChooseUs />
             <HowItWorks />
