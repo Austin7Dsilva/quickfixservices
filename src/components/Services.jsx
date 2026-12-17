@@ -183,6 +183,16 @@ const serviceSubcategories = {
             descriptionIntro: "This includes:",
             description: ["one ceiling fan replacement only"],
         },
+        {
+            name: "Visiting Charge (Not sure which service you need, or need something else)",
+            price: 199,
+            descriptionIntro: "Please note:",
+            description: [
+                "Choose this option if you are unsure about the required service or need a service not listed here.",
+                "A technician will visit to assess the work and provide an estimated quotation.",
+                "The ₹199 visiting charge will be deducted from the final quotation amount if you proceed with the work.",
+            ],
+        },
     ],
     "Plumbing Services": [
         {
@@ -219,22 +229,26 @@ const serviceSubcategories = {
             descriptionIntro: "This includes:",
             description: ["one geyser fitting new / replacement only"],
         },
+        {
+            name: "Visiting Charge (Not sure which service you need, or need something else)",
+            price: 199,
+            descriptionIntro: "Please note:",
+            description: [
+                "Choose this option if you are unsure about the required service or need a service not listed here.",
+                "A technician will visit to assess the work and provide an estimated quotation.",
+                "The ₹199 visiting charge will be deducted from the final quotation amount if you proceed with the work.",
+            ],
+        },
     ],
     "CCTV Installation": [
         {
-            name: "Camera Installation",
-            price: 99,
+            name: "Visiting Charge",
+            price: 199,
+            descriptionIntro: "Please note:",
             description: [
-                "Install a CCTV camera at the required location",
-                "Position it for the intended coverage",
-            ],
-        },
-        {
-            name: "System Setup",
-            price: 99,
-            description: [
-                "Configure the CCTV system",
-                "Test the system after installation",
+                "CCTV installation services do not have a fixed price.",
+                "Book a site visit to discuss the work with our technician and receive an estimated quotation.",
+                "The ₹199 visiting charge will be deducted from the final quotation amount if you proceed with the work.",
             ],
         },
     ],
@@ -255,40 +269,38 @@ const serviceSubcategories = {
                 "Apply paint and finish",
             ],
         },
+        {
+            name: "Visiting Charge (Not sure which service you need, or need something else)",
+            price: 199,
+            descriptionIntro: "Please note:",
+            description: [
+                "Choose this option if you are unsure about the required service or need a service not listed here.",
+                "A technician will visit to assess the work and provide an estimated quotation.",
+                "The ₹199 visiting charge will be deducted from the final quotation amount if you proceed with the work.",
+            ],
+        },
     ],
     "Aluminium Work": [
         {
-            name: "Sliding Windows",
-            price: 99,
+            name: "Visiting Charge",
+            price: 199,
+            descriptionIntro: "Please note:",
             description: [
-                "Install or repair aluminium sliding windows",
-                "Fit or adjust window hardware",
-            ],
-        },
-        {
-            name: "Aluminium Doors",
-            price: 99,
-            description: [
-                "Install or repair aluminium doors",
-                "Fit or adjust door hardware",
+                "Aluminium work services do not have a fixed price.",
+                "Book a site visit to discuss the work with our technician and receive an estimated quotation.",
+                "The ₹199 visiting charge will be deducted from the final quotation amount if you proceed with the work.",
             ],
         },
     ],
     "Fabrication & Welding Work": [
         {
-            name: "Safety Grills",
-            price: 99,
+            name: "Visiting Charge",
+            price: 199,
+            descriptionIntro: "Please note:",
             description: [
-                "Fabricate safety grills for the required opening",
-                "Install grills where required",
-            ],
-        },
-        {
-            name: "Iron Gates",
-            price: 99,
-            description: [
-                "Fabricate or repair iron gates",
-                "Size the work to suit your requirements",
+                "Fabrication and welding services do not have a fixed price.",
+                "Book a site visit to discuss the work with our technician and receive an estimated quotation.",
+                "The ₹199 visiting charge will be deducted from the final quotation amount if you proceed with the work.",
             ],
         },
     ],
@@ -309,6 +321,16 @@ const serviceSubcategories = {
                 "Use your measurements and requirements",
             ],
         },
+        {
+            name: "Visiting Charge (Not sure which service you need, or need something else)",
+            price: 199,
+            descriptionIntro: "Please note:",
+            description: [
+                "Choose this option if you are unsure about the required service or need a service not listed here.",
+                "A technician will visit to assess the work and provide an estimated quotation.",
+                "The ₹199 visiting charge will be deducted from the final quotation amount if you proceed with the work.",
+            ],
+        },
     ],
     "TV Wall Mount Installation": [
         {
@@ -327,22 +349,26 @@ const serviceSubcategories = {
                 "Leave a neat cable finish",
             ],
         },
+        {
+            name: "Visiting Charge (Not sure which service you need, or need something else)",
+            price: 199,
+            descriptionIntro: "Please note:",
+            description: [
+                "Choose this option if you are unsure about the required service or need a service not listed here.",
+                "A technician will visit to assess the work and provide an estimated quotation.",
+                "The ₹199 visiting charge will be deducted from the final quotation amount if you proceed with the work.",
+            ],
+        },
     ],
     "Custom Services": [
         {
-            name: "Other Service",
-            price: 99,
+            name: "Visiting Charge",
+            price: 199,
+            descriptionIntro: "Please note:",
             description: [
-                "For a service not listed above",
-                "Describe what you need in the details field",
-            ],
-        },
-        {
-            name: "Describe a Custom Service",
-            price: 99,
-            description: [
-                "Explain the custom service you need",
-                "Add details in the field below",
+                "Custom services do not have a fixed price.",
+                "Book a site visit to discuss the work with our technician and receive an estimated quotation.",
+                "The ₹199 visiting charge will be deducted from the final quotation amount if you proceed with the work.",
             ],
         },
     ],
